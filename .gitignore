@@ -1,0 +1,26 @@
+# Documentación local (ignorada por solicitud del equipo)
+docs/
+
+# Dependencias
+node_modules/
+
+# Compilados y caché de TypeScript / Vite
+dist/
+*.tsbuildinfo
+.vite/
+
+# Cobertura y reportes de pruebas
+coverage/
+
+# Variables de entorno locales
+.env
+.env.*
+!.env.example
+
+# Logs y archivos temporales del sistema / editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
