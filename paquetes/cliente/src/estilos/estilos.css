@@ -1,0 +1,552 @@
+:root {
+  --fondo: #0b1220;
+  --panel: #111a2e;
+  --borde: #1e2d4d;
+  --texto: #e2e8f0;
+  --texto-suave: #94a3b8;
+  --primario: #38bdf8;
+  --peligro: #f43f5e;
+  --advertencia: #fbbf24;
+  --ok: #34d399;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#raiz {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+/* Pantalla de ingreso */
+.pantalla-ingreso {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.tarjeta-ingreso {
+  width: 100%;
+  max-width: 440px;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.encabezado-ingreso h1 {
+  margin: 8px 0 4px;
+  font-size: 1.75rem;
+}
+
+.encabezado-ingreso p {
+  margin: 0 0 20px;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+}
+
+.insignia-blueprint {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primario);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.selector-modo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.selector-modo button {
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.selector-modo button.activo {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--primario);
+  color: var(--texto);
+}
+
+.formulario-ingreso {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulario-ingreso label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.formulario-ingreso input,
+.entrada-etiqueta {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 0.95rem;
+}
+
+.boton-primario {
+  padding: 11px;
+  border-radius: 8px;
+  border: none;
+  background: var(--primario);
+  color: #082f49;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-primario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error-ingreso {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(244, 63, 94, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+  font-size: 0.85rem;
+}
+
+.pie-estado-red {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+}
+
+.punto-red {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--texto-suave);
+}
+
+.punto-red.conectado {
+  background: var(--ok);
+}
+
+.punto-red.reconectando,
+.punto-red.conectando {
+  background: var(--advertencia);
+}
+
+.punto-red.desconectado {
+  background: var(--peligro);
+}
+
+/* Layout principal */
+.aplicacion-pizarra {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.barra-superior {
+  height: 54px;
+  padding: 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--borde);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.grupo-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.marca-logo {
+  color: var(--primario);
+  font-size: 1.05rem;
+}
+
+.pill-sala,
+.pill-version,
+.pill-telemetria,
+.pill-conexion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  font-size: 0.82rem;
+}
+
+.pill-telemetria {
+  color: #cbd5e1;
+}
+
+.pill-telemetria .separador {
+  color: var(--borde);
+}
+
+.boton-mini,
+.boton-secundario,
+.boton-peligro {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--borde);
+  background: #172540;
+  color: var(--texto);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.boton-peligro {
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+.cuerpo-pizarra {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px 1fr 270px;
+  min-height: 0;
+}
+
+/* Barra herramientas */
+.barra-herramientas {
+  background: var(--panel);
+  border-right: 1px solid var(--borde);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+.seccion-herramientas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seccion-herramientas h3,
+.bloque-panel h3 {
+  margin: 0 0 4px;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.boton-elemento,
+.boton-herramienta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  color: var(--texto);
+  cursor: pointer;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.boton-elemento:hover,
+.boton-herramienta:hover {
+  border-color: var(--primario);
+}
+
+.boton-herramienta.activo {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--primario);
+}
+
+.insignia-tipo {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0b1220;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.ayuda-conectar {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--primario);
+}
+
+/* Lienzo híbrido HTML + SVG */
+.contenedor-lienzo {
+  overflow: auto;
+  position: relative;
+  background: var(--fondo);
+}
+
+.escenario-blueprint {
+  position: relative;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  user-select: none;
+}
+
+.escenario-blueprint.modo-conectar {
+  cursor: crosshair;
+}
+
+.capa-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.grupo-conexion {
+  cursor: pointer;
+}
+
+.grupo-conexion:hover line {
+  stroke: var(--peligro);
+  stroke-width: 3;
+}
+
+.tarjeta-nodo {
+  position: absolute;
+  z-index: 2;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-top: 3px solid var(--primario);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: grab;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.tarjeta-nodo.arrastrando {
+  cursor: grabbing;
+  box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
+  z-index: 5;
+}
+
+.tarjeta-nodo.seleccionado-origen {
+  outline: 2px solid var(--primario);
+}
+
+.cabecera-nodo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.etiqueta-nodo-tipo {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.acciones-nodo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge-version {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+.boton-icono {
+  border: none;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0 4px;
+}
+
+.boton-icono:hover {
+  color: var(--texto);
+}
+
+.boton-icono.peligro:hover {
+  color: var(--peligro);
+}
+
+.cuerpo-nodo strong {
+  display: block;
+  font-size: 0.92rem;
+  word-break: break-word;
+}
+
+.cuerpo-nodo p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
+  word-break: break-word;
+}
+
+.edicion-nodo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edicion-nodo input {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 0.82rem;
+}
+
+.botones-edicion {
+  display: flex;
+  gap: 6px;
+}
+
+/* Panel lateral derecho */
+.panel-lateral {
+  background: var(--panel);
+  border-left: 1px solid var(--borde);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.bloque-panel {
+  padding: 14px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.bloque-panel.historial {
+  flex: 1;
+  overflow-y: auto;
+  border-bottom: none;
+}
+
+.lista-usuarios,
+.lista-historial {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lista-usuarios li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.punto-usuario {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.lista-historial li {
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  font-size: 0.8rem;
+}
+
+.meta-historial {
+  display: flex;
+  justify-content: space-between;
+  color: var(--texto-suave);
+  font-size: 0.72rem;
+  margin-bottom: 3px;
+}
+
+.lista-historial p {
+  margin: 0;
+}
+
+/* Alertas / Toasts */
+.contenedor-alertas {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+}
+
+.toast-alerta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #1e293b;
+  border: 1px solid var(--borde);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  font-size: 0.86rem;
+}
+
+.toast-alerta.advertencia {
+  border-color: var(--advertencia);
+  color: #fde68a;
+}
+
+.toast-alerta.error {
+  border-color: var(--peligro);
+  color: #fecdd3;
+}
+
+.toast-alerta button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+}
