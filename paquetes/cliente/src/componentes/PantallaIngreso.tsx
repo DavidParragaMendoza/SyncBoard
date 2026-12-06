@@ -59,9 +59,11 @@ export function PantallaIngreso({
         </div>
 
         <form onSubmit={manejarEnvio} className="formulario-ingreso">
-          <label>
+          <label htmlFor="campo-nombre-usuario">
             Nombre de usuario
             <input
+              id="campo-nombre-usuario"
+              name="nombreUsuario"
               type="text"
               value={nombreUsuario}
               onChange={(e) => setNombreUsuario(e.target.value)}
@@ -71,11 +73,13 @@ export function PantallaIngreso({
             />
           </label>
 
-          <label>
+          <label htmlFor="campo-codigo-sala">
             {modo === 'crear'
               ? 'Código de sala (opcional, se genera automático)'
               : 'Código de acceso de la sala'}
             <input
+              id="campo-codigo-sala"
+              name="codigoSala"
               type="text"
               value={codigoSala}
               onChange={(e) => setCodigoSala(e.target.value.toUpperCase())}

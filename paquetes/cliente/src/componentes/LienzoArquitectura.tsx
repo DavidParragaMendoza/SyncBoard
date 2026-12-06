@@ -16,9 +16,17 @@ const ALTO_NODO = 92;
 
 interface EstadoArrastre {
   readonly idNodo: string;
+  readonly versionBase: number;
   readonly offsetX: number;
   readonly offsetY: number;
   readonly posicionActual: Posicion;
+}
+
+interface EstadoEdicion {
+  readonly idNodo: string;
+  readonly versionBase: number;
+  readonly titulo: string;
+  readonly descripcion: string;
 }
 
 interface PropsLienzoArquitectura {
@@ -31,16 +39,40 @@ interface PropsLienzoArquitectura {
   readonly alConfirmarMovimientoNodo: (
     nodo: NodoArquitectura,
     nuevaPosicion: Posicion,
+    versionEsperada: number,
   ) => void;
   readonly alActualizarNodo: (
     nodo: NodoArquitectura,
     titulo: string,
     descripcion: string,
+    versionEsperada: number,
   ) => void;
   readonly alEliminarNodo: (nodo: NodoArquitectura) => void;
   readonly alSeleccionarNodoParaConectar: (idNodo: string) => void;
   readonly alEliminarConexion: (conexion: ConexionArquitectura) => void;
 }
+
+const calcularPuntoBorde = (
+  cxOrigen: number,
+  cyOrigen: number,
+  cxDestino: number,
+  cyDestino: number,
+): Posicion => {
+  const dx = cxDestino - cxOrigen;
+  const dy = cyDestino - cyOrigen;
+  if (dx === 0 && dy === 0) return { x: cxDestino, y: cyDestino };
+
+  const mediaAnchura = ANCHO_NODO / 2 + 6;
+  const mediaAltura = ALTO_NODO / 2 + 6;
+  const escalaX = dx !== 0 ? mediaAnchura / Math.abs(dx) : Number.POSITIVE_INFINITY;
+  const escalaY = dy !== 0 ? mediaAltura / Math.abs(dy) : Number.POSITIVE_INFINITY;
+  const escala = Math.min(escalaX, escalaY, 1);
+
+  return {
+    x: cxDestino - dx * escala,
+    y: cyDestino - dy * escala,
+  };
+};
 
 export function LienzoArquitectura({
   nodos,
@@ -57,9 +89,7 @@ export function LienzoArquitectura({
 }: PropsLienzoArquitectura) {
   const refEscenario = useRef<HTMLDivElement | null>(null);
   const [arrastre, setArrastre] = useState<EstadoArrastre | null>(null);
-  const [idEditando, setIdEditando] = useState<string | null>(null);
-  const [borradorTitulo, setBorradorTitulo] = useState('');
-  const [borradorDescripcion, setBorradorDescripcion] = useState('');
+  const [edicion, setEdicion] = useState<EstadoEdicion | null>(null);
 
   const calcularPosicionEscenario = (
     evento: PointerEvent<HTMLElement>,
@@ -92,13 +122,14 @@ export function LienzoArquitectura({
       alSeleccionarNodoParaConectar(nodo.id);
       return;
     }
-    if (idEditando === nodo.id) return;
+    if (edicion?.idNodo === nodo.id) return;
     if ((evento.target as HTMLElement).closest('button, input')) return;
 
     evento.stopPropagation();
     const pos = calcularPosicionEscenario(evento);
     setArrastre({
       idNodo: nodo.id,
+      versionBase: nodo.version,
       offsetX: pos.x - nodo.posicion.x,
       offsetY: pos.y - nodo.posicion.y,
       posicionActual: nodo.posicion,
@@ -127,28 +158,38 @@ export function LienzoArquitectura({
     if (!arrastre) return;
     const nodo = mapaNodos.get(arrastre.idNodo);
     const destino = arrastre.posicionActual;
+    const versionEsperada = arrastre.versionBase;
     setArrastre(null);
 
     if (
       nodo &&
-      (nodo.posicion.x !== destino.x || nodo.posicion.y !== destino.y)
+      (nodo.posicion.x !== destino.x ||
+        nodo.posicion.y !== destino.y ||
+        nodo.version !== versionEsperada)
     ) {
-      alConfirmarMovimientoNodo(nodo, destino);
+      alConfirmarMovimientoNodo(nodo, destino, versionEsperada);
     }
   };
 
   const abrirEdicion = (nodo: NodoArquitectura) => {
-    setIdEditando(nodo.id);
-    setBorradorTitulo(nodo.titulo);
-    setBorradorDescripcion(nodo.descripcion);
+    setEdicion({
+      idNodo: nodo.id,
+      versionBase: nodo.version,
+      titulo: nodo.titulo,
+      descripcion: nodo.descripcion,
+    });
   };
 
   const guardarEdicion = (nodo: NodoArquitectura) => {
-    const titulo = borradorTitulo.trim();
+    if (!edicion || edicion.idNodo !== nodo.id) return;
+    const titulo = edicion.titulo.trim();
+    const descripcion = edicion.descripcion.trim();
+    const versionEsperada = edicion.versionBase;
+    setEdicion(null);
+
     if (titulo.length > 0) {
-      alActualizarNodo(nodo, titulo, borradorDescripcion.trim());
+      alActualizarNodo(nodo, titulo, descripcion, versionEsperada);
     }
-    setIdEditando(null);
   };
 
   return (
@@ -161,9 +202,9 @@ export function LienzoArquitectura({
         onPointerUp={manejarPointerUp}
         onPointerLeave={manejarPointerUp}
       >
-        {/* Capa SVG: conexiones dirigidas + cursores remotos */}
+        {/* Capa SVG inferior: conexiones dirigidas con puntas visibles en el borde */}
         <svg
-          className="capa-svg"
+          className="capa-svg capa-conexiones"
           width={ANCHO_LIENZO}
           height={ALTO_LIENZO}
           viewBox={`0 0 ${ANCHO_LIENZO} ${ALTO_LIENZO}`}
@@ -188,12 +229,13 @@ export function LienzoArquitectura({
 
             const posO = posicionEfectiva(origen);
             const posD = posicionEfectiva(destino);
-            const x1 = posO.x + ANCHO_NODO / 2;
-            const y1 = posO.y + ALTO_NODO / 2;
-            const x2 = posD.x + ANCHO_NODO / 2;
-            const y2 = posD.y + ALTO_NODO / 2;
-            const xm = (x1 + x2) / 2;
-            const ym = (y1 + y2) / 2;
+            const cx1 = posO.x + ANCHO_NODO / 2;
+            const cy1 = posO.y + ALTO_NODO / 2;
+            const cx2 = posD.x + ANCHO_NODO / 2;
+            const cy2 = posD.y + ALTO_NODO / 2;
+            const puntoFinal = calcularPuntoBorde(cx1, cy1, cx2, cy2);
+            const xm = (cx1 + puntoFinal.x) / 2;
+            const ym = (cy1 + puntoFinal.y) / 2;
 
             return (
               <g
@@ -202,10 +244,10 @@ export function LienzoArquitectura({
                 onClick={() => alEliminarConexion(conexion)}
               >
                 <line
-                  x1={x1}
-                  y1={y1}
-                  x2={x2}
-                  y2={y2}
+                  x1={cx1}
+                  y1={cy1}
+                  x2={puntoFinal.x}
+                  y2={puntoFinal.y}
                   stroke="#60A5FA"
                   strokeWidth={2.2}
                   markerEnd="url(#punta-flecha)"
@@ -235,51 +277,19 @@ export function LienzoArquitectura({
               </g>
             );
           })}
-
-          {cursores.map((cursor) => (
-            <g
-              key={cursor.idUsuario}
-              transform={`translate(${cursor.posicion.x}, ${cursor.posicion.y})`}
-              style={{ pointerEvents: 'none' }}
-            >
-              <polygon
-                points="0,0 14,6 8,9 5,15"
-                fill={cursor.color}
-                stroke="#0f172a"
-                strokeWidth={1}
-              />
-              <rect
-                x={12}
-                y={10}
-                width={Math.max(48, cursor.nombreUsuario.length * 7.5 + 14)}
-                height={20}
-                rx={5}
-                fill={cursor.color}
-              />
-              <text
-                x={19}
-                y={24}
-                fill="#0b1220"
-                fontSize={11}
-                fontWeight="700"
-              >
-                {cursor.nombreUsuario}
-              </text>
-            </g>
-          ))}
         </svg>
 
-        {/* Capa HTML: nodos interactivos */}
+        {/* Capa HTML intermedia: nodos interactivos */}
         {nodos.map((nodo) => {
           const meta = METADATOS_TIPO_NODO[nodo.tipo];
           const pos = posicionEfectiva(nodo);
           const esOrigen = idOrigenPendiente === nodo.id;
-          const editando = idEditando === nodo.id;
+          const editando = edicion?.idNodo === nodo.id;
 
           return (
             <div
               key={nodo.id}
-              className={`tarjeta-nodo ${esOrigen ? 'seleccionado-origen' : ''} ${arrastre?.idNodo === nodo.id ? 'arrastrando' : ''}`}
+              className={`tarjeta-nodo ${esOrigen ? 'seleccionado-origen' : ''} ${arrastre?.idNodo === nodo.id ? 'arrastrando' : ''} ${editando ? 'editando' : ''}`}
               style={{
                 left: pos.x,
                 top: pos.y,
@@ -317,19 +327,27 @@ export function LienzoArquitectura({
                 </div>
               </div>
 
-              {editando ? (
+              {editando && edicion ? (
                 <div className="edicion-nodo">
                   <input
+                    id={`editar-titulo-${nodo.id}`}
+                    name="tituloNodo"
                     type="text"
-                    value={borradorTitulo}
-                    onChange={(e) => setBorradorTitulo(e.target.value)}
+                    value={edicion.titulo}
+                    onChange={(e) =>
+                      setEdicion({ ...edicion, titulo: e.target.value })
+                    }
                     maxLength={80}
                     autoFocus
                   />
                   <input
+                    id={`editar-descripcion-${nodo.id}`}
+                    name="descripcionNodo"
                     type="text"
-                    value={borradorDescripcion}
-                    onChange={(e) => setBorradorDescripcion(e.target.value)}
+                    value={edicion.descripcion}
+                    onChange={(e) =>
+                      setEdicion({ ...edicion, descripcion: e.target.value })
+                    }
                     placeholder="Descripción opcional"
                     maxLength={240}
                   />
@@ -344,7 +362,7 @@ export function LienzoArquitectura({
                     <button
                       type="button"
                       className="boton-mini"
-                      onClick={() => setIdEditando(null)}
+                      onClick={() => setEdicion(null)}
                     >
                       Cancelar
                     </button>
@@ -359,6 +377,45 @@ export function LienzoArquitectura({
             </div>
           );
         })}
+
+        {/* Capa SVG superior: cursores remotos siempre visibles por encima de los nodos */}
+        <svg
+          className="capa-svg capa-cursores"
+          width={ANCHO_LIENZO}
+          height={ALTO_LIENZO}
+          viewBox={`0 0 ${ANCHO_LIENZO} ${ALTO_LIENZO}`}
+        >
+          {cursores.map((cursor) => (
+            <g
+              key={cursor.idUsuario}
+              transform={`translate(${cursor.posicion.x}, ${cursor.posicion.y})`}
+            >
+              <polygon
+                points="0,0 14,6 8,9 5,15"
+                fill={cursor.color}
+                stroke="#0f172a"
+                strokeWidth={1}
+              />
+              <rect
+                x={12}
+                y={10}
+                width={Math.max(48, cursor.nombreUsuario.length * 7.5 + 14)}
+                height={20}
+                rx={5}
+                fill={cursor.color}
+              />
+              <text
+                x={19}
+                y={24}
+                fill="#0b1220"
+                fontSize={11}
+                fontWeight="700"
+              >
+                {cursor.nombreUsuario}
+              </text>
+            </g>
+          ))}
+        </svg>
       </div>
     </main>
   );

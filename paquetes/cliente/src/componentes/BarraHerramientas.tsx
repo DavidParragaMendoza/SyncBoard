@@ -46,6 +46,8 @@ export function BarraHerramientas({
       <div className="seccion-herramientas">
         <h3>Conexiones</h3>
         <input
+          id="campo-etiqueta-conexion"
+          name="etiquetaConexion"
           type="text"
           className="entrada-etiqueta"
           value={etiquetaConexion}

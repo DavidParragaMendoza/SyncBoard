@@ -103,6 +103,7 @@ export function App() {
   useEffect(() => {
     const cliente = crearClienteTiempoReal({
       url: construirUrlWebSocketActual(),
+      tiempoThrottleCursorMs: 16,
       alReconectar: () => {
         const sesion = refSesionActiva.current;
         if (!sesion) return;
@@ -277,9 +278,11 @@ export function App() {
     if (!cliente || !estadoSala) return;
     const indice = refContadorNodos.current++;
     const meta = METADATOS_TIPO_NODO[tipoNodo];
+    const columna = (indice - 1) % 3;
+    const fila = Math.floor((indice - 1) / 3) % 4;
     const posicion: Posicion = {
-      x: 120 + ((indice * 48) % 520),
-      y: 100 + ((indice * 42) % 360),
+      x: 80 + columna * 260,
+      y: 70 + fila * 150,
     };
 
     const res = await cliente.enviarConConfirmacion({
@@ -297,6 +300,7 @@ export function App() {
   const alConfirmarMovimientoNodo = async (
     nodo: NodoArquitectura,
     nuevaPosicion: Posicion,
+    versionEsperada: number,
   ) => {
     const cliente = refCliente.current;
     if (!cliente || !estadoSala) return;
@@ -306,7 +310,7 @@ export function App() {
       codigoSala: estadoSala.codigoSala,
       idNodo: nodo.id,
       posicion: nuevaPosicion,
-      versionEsperada: nodo.version,
+      versionEsperada,
     });
     if (!res.ok) manejarErrorEnvio(res);
   };
@@ -315,6 +319,7 @@ export function App() {
     nodo: NodoArquitectura,
     titulo: string,
     descripcion: string,
+    versionEsperada: number,
   ) => {
     const cliente = refCliente.current;
     if (!cliente || !estadoSala) return;
@@ -325,7 +330,7 @@ export function App() {
       idNodo: nodo.id,
       titulo,
       descripcion,
-      versionEsperada: nodo.version,
+      versionEsperada,
     });
     if (!res.ok) manejarErrorEnvio(res);
   };

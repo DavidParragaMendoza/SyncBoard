@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --fondo: #0b1220;
   --panel: #111a2e;
   --borde: #1e2d4d;
@@ -332,7 +333,15 @@ body,
 .capa-svg {
   position: absolute;
   inset: 0;
+}
+
+.capa-conexiones {
   z-index: 1;
+}
+
+.capa-cursores {
+  z-index: 40;
+  pointer-events: none;
 }
 
 .grupo-conexion {
@@ -359,7 +368,13 @@ body,
 .tarjeta-nodo.arrastrando {
   cursor: grabbing;
   box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
-  z-index: 5;
+  z-index: 25;
+}
+
+.tarjeta-nodo.editando {
+  z-index: 30;
+  border-color: var(--primario);
+  box-shadow: 0 14px 34px rgba(56, 189, 248, 0.3);
 }
 
 .tarjeta-nodo.seleccionado-origen {
