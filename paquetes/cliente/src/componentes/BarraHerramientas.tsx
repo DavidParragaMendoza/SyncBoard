@@ -5,6 +5,8 @@ interface PropsBarraHerramientas {
   readonly modoConectar: boolean;
   readonly idOrigenPendiente: string | null;
   readonly etiquetaConexion: string;
+  readonly abiertoEnMovil: boolean;
+  readonly alCerrarDrawer: () => void;
   readonly alCambiarEtiquetaConexion: (etiqueta: string) => void;
   readonly alCrearNodo: (tipoNodo: TipoNodo) => void;
   readonly alAlternarModoConectar: () => void;
@@ -14,12 +16,29 @@ export function BarraHerramientas({
   modoConectar,
   idOrigenPendiente,
   etiquetaConexion,
+  abiertoEnMovil,
+  alCerrarDrawer,
   alCambiarEtiquetaConexion,
   alCrearNodo,
   alAlternarModoConectar,
 }: PropsBarraHerramientas) {
   return (
-    <aside className="barra-herramientas">
+    <aside
+      className={`barra-herramientas ${abiertoEnMovil ? 'abierto' : ''}`}
+      aria-label="Herramientas de arquitectura"
+    >
+      <div className="cabecera-drawer solo-compacto">
+        <strong>Herramientas</strong>
+        <button
+          type="button"
+          className="boton-cerrar-drawer"
+          onClick={alCerrarDrawer}
+          aria-label="Cerrar panel de herramientas"
+        >
+          ×
+        </button>
+      </div>
+
       <div className="seccion-herramientas">
         <h3>Elementos</h3>
         {TIPOS_NODO_VALIDOS.map((tipo) => {
@@ -65,8 +84,8 @@ export function BarraHerramientas({
         {modoConectar && (
           <p className="ayuda-conectar">
             {idOrigenPendiente
-              ? 'Ahora haz clic en el nodo destino.'
-              : 'Haz clic en el nodo origen.'}
+              ? 'Ahora toca o haz clic en el nodo destino.'
+              : 'Toca o haz clic en el nodo origen.'}
           </p>
         )}
       </div>

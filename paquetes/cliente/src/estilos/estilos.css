@@ -19,15 +19,22 @@ html,
 body,
 #raiz {
   margin: 0;
+  width: 100%;
   height: 100%;
+  overflow-x: hidden;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background: var(--fondo);
   color: var(--texto);
 }
 
+.solo-compacto {
+  display: none;
+}
+
 /* Pantalla de ingreso */
 .pantalla-ingreso {
   min-height: 100%;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -78,6 +85,7 @@ body,
 }
 
 .selector-modo button {
+  min-height: 40px;
   padding: 9px;
   border-radius: 8px;
   border: 1px solid var(--borde);
@@ -109,6 +117,7 @@ body,
 
 .formulario-ingreso input,
 .entrada-etiqueta {
+  width: 100%;
   padding: 10px 12px;
   border-radius: 8px;
   border: 1px solid var(--borde);
@@ -118,6 +127,7 @@ body,
 }
 
 .boton-primario {
+  min-height: 42px;
   padding: 11px;
   border-radius: 8px;
   border: none;
@@ -139,6 +149,7 @@ body,
   border: 1px solid rgba(244, 63, 94, 0.4);
   color: #fda4af;
   font-size: 0.85rem;
+  word-break: break-word;
 }
 
 .pie-estado-red {
@@ -153,6 +164,7 @@ body,
 .punto-red {
   width: 9px;
   height: 9px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--texto-suave);
 }
@@ -173,30 +185,40 @@ body,
 /* Layout principal */
 .aplicacion-pizarra {
   height: 100%;
+  height: 100dvh;
+  width: 100%;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.contenedor-barra-superior {
+  flex-shrink: 0;
+  z-index: 60;
+  background: var(--panel);
+  border-bottom: 1px solid var(--borde);
 }
 
 .barra-superior {
-  height: 54px;
-  padding: 0 16px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--borde);
+  min-height: 54px;
+  padding: 6px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .grupo-barra {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .marca-logo {
   color: var(--primario);
   font-size: 1.05rem;
+  white-space: nowrap;
 }
 
 .pill-sala,
@@ -205,12 +227,13 @@ body,
 .pill-conexion {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
+  gap: 6px;
+  padding: 5px 9px;
   border-radius: 8px;
   background: var(--fondo);
   border: 1px solid var(--borde);
   font-size: 0.82rem;
+  white-space: nowrap;
 }
 
 .pill-telemetria {
@@ -223,14 +246,22 @@ body,
 
 .boton-mini,
 .boton-secundario,
-.boton-peligro {
-  padding: 5px 10px;
+.boton-peligro,
+.boton-drawer {
+  padding: 6px 10px;
   border-radius: 6px;
   border: 1px solid var(--borde);
   background: #172540;
   color: var(--texto);
   font-size: 0.8rem;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.boton-drawer.activo {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--primario);
+  color: #e0f2fe;
 }
 
 .boton-peligro {
@@ -238,11 +269,56 @@ body,
   color: #fda4af;
 }
 
+.icono-sincronizar {
+  display: none;
+}
+
+.barra-telemetria-colapsable {
+  padding: 7px 12px;
+  border-top: 1px solid var(--borde);
+  background: rgba(11, 18, 32, 0.92);
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
 .cuerpo-pizarra {
   flex: 1;
+  position: relative;
   display: grid;
-  grid-template-columns: 220px 1fr 270px;
+  grid-template-columns: 220px minmax(0, 1fr) 270px;
   min-height: 0;
+  overflow: hidden;
+}
+
+.fondo-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+.cabecera-drawer {
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--borde);
+  font-size: 0.95rem;
+}
+
+.boton-cerrar-drawer {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
 /* Barra herramientas */
@@ -252,8 +328,9 @@ body,
   padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   overflow-y: auto;
+  min-height: 0;
 }
 
 .seccion-herramientas {
@@ -273,6 +350,7 @@ body,
 
 .boton-elemento,
 .boton-herramienta {
+  min-height: 40px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -302,6 +380,7 @@ body,
   color: #0b1220;
   padding: 2px 6px;
   border-radius: 4px;
+  flex-shrink: 0;
 }
 
 .ayuda-conectar {
@@ -311,10 +390,41 @@ body,
 }
 
 /* Lienzo híbrido HTML + SVG */
+.envoltura-lienzo {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.banner-modo-conectar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 20px);
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid var(--primario);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: 0.82rem;
+  color: #e0f2fe;
+}
+
 .contenedor-lienzo {
+  flex: 1;
   overflow: auto;
   position: relative;
   background: var(--fondo);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .escenario-blueprint {
@@ -324,6 +434,13 @@ body,
     linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
   background-size: 28px 28px;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.escenario-blueprint.desplazando {
+  cursor: grabbing;
 }
 
 .escenario-blueprint.modo-conectar {
@@ -348,7 +465,7 @@ body,
   cursor: pointer;
 }
 
-.grupo-conexion:hover line {
+.grupo-conexion:hover .linea-conexion-visible {
   stroke: var(--peligro);
   stroke-width: 3;
 }
@@ -362,6 +479,7 @@ body,
   border-radius: 10px;
   padding: 10px 12px;
   cursor: grab;
+  touch-action: none;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
@@ -398,7 +516,7 @@ body,
 .acciones-nodo {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .badge-version {
@@ -410,16 +528,22 @@ body,
 }
 
 .boton-icono {
+  min-width: 26px;
+  min-height: 26px;
+  display: inline-grid;
+  place-items: center;
   border: none;
+  border-radius: 5px;
   background: transparent;
   color: var(--texto-suave);
   cursor: pointer;
-  font-size: 0.85rem;
-  padding: 0 4px;
+  font-size: 0.9rem;
+  padding: 0;
 }
 
 .boton-icono:hover {
   color: var(--texto);
+  background: rgba(148, 163, 184, 0.12);
 }
 
 .boton-icono.peligro:hover {
@@ -446,12 +570,14 @@ body,
 }
 
 .edicion-nodo input {
-  padding: 5px 8px;
+  width: 100%;
+  padding: 6px 8px;
   border-radius: 6px;
   border: 1px solid var(--borde);
   background: var(--fondo);
   color: var(--texto);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
+  touch-action: auto;
 }
 
 .botones-edicion {
@@ -466,6 +592,7 @@ body,
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
 }
 
 .bloque-panel {
@@ -477,6 +604,14 @@ body,
   flex: 1;
   overflow-y: auto;
   border-bottom: none;
+}
+
+.resumen-telemetria-drawer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
 }
 
 .lista-usuarios,
@@ -499,6 +634,7 @@ body,
 .punto-usuario {
   width: 10px;
   height: 10px;
+  flex-shrink: 0;
   border-radius: 50%;
 }
 
@@ -520,32 +656,37 @@ body,
 
 .lista-historial p {
   margin: 0;
+  word-break: break-word;
 }
 
 /* Alertas / Toasts */
 .contenedor-alertas {
   position: fixed;
-  bottom: 16px;
+  bottom: max(14px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 50;
+  z-index: 80;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: calc(100% - 24px);
   max-width: 560px;
+  pointer-events: none;
 }
 
 .toast-alerta {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 14px;
   border-radius: 10px;
   background: #1e293b;
   border: 1px solid var(--borde);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
   font-size: 0.86rem;
+  word-break: break-word;
 }
 
 .toast-alerta.advertencia {
@@ -559,9 +700,181 @@ body,
 }
 
 .toast-alerta button {
+  min-width: 30px;
+  min-height: 30px;
+  flex-shrink: 0;
   border: none;
   background: transparent;
   color: inherit;
   cursor: pointer;
-  font-size: 1rem;
+  font-size: 1.1rem;
+}
+
+/* Breakpoint Tablet y Móvil (< 1100px): drawers colapsables */
+@media (max-width: 1099px) {
+  .solo-escritorio {
+    display: none;
+  }
+
+  .solo-compacto {
+    display: flex;
+  }
+
+  .bloque-panel.solo-compacto {
+    display: block;
+  }
+
+  .cuerpo-pizarra {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .barra-herramientas,
+  .panel-lateral {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    z-index: 70;
+    width: min(300px, 86vw);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    transition: transform 0.22s ease;
+  }
+
+  .barra-herramientas {
+    left: 0;
+    transform: translateX(-105%);
+  }
+
+  .barra-herramientas.abierto {
+    transform: translateX(0);
+  }
+
+  .panel-lateral {
+    right: 0;
+    transform: translateX(105%);
+    padding-top: 0;
+  }
+
+  .panel-lateral .cabecera-drawer {
+    padding: 14px 14px 10px;
+    margin-bottom: 0;
+  }
+
+  .panel-lateral.abierto {
+    transform: translateX(0);
+  }
+
+  .boton-icono {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
+
+/* Breakpoint Móvil (<= 640px, optimizado desde 360px) */
+@media (max-width: 640px) {
+  .barra-superior {
+    padding: 6px 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .grupo-barra {
+    gap: 6px;
+  }
+
+  .grupo-izquierda {
+    flex: 1 1 auto;
+  }
+
+  .grupo-derecha {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+
+  .marca-logo,
+  .etiqueta-sala,
+  .texto-conexion,
+  .texto-sincronizar {
+    display: none;
+  }
+
+  .icono-sincronizar {
+    display: inline;
+  }
+
+  .pill-sala {
+    padding: 4px 7px;
+    font-size: 0.78rem;
+  }
+
+  .pill-conexion {
+    padding: 6px 8px;
+  }
+
+  .boton-mini,
+  .boton-secundario,
+  .boton-peligro,
+  .boton-drawer {
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+
+  .pantalla-ingreso {
+    padding: 12px;
+  }
+
+  .tarjeta-ingreso {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .encabezado-ingreso h1 {
+    font-size: 1.45rem;
+  }
+
+  .encabezado-ingreso p {
+    font-size: 0.86rem;
+    margin-bottom: 16px;
+  }
+
+  .formulario-ingreso input,
+  .entrada-etiqueta,
+  .edicion-nodo input {
+    font-size: 16px;
+  }
+
+  .banner-modo-conectar {
+    font-size: 0.76rem;
+    padding: 6px 10px;
+    border-radius: 12px;
+  }
+
+  .toast-alerta {
+    padding: 9px 12px;
+    font-size: 0.82rem;
+  }
+}
+
+/* Ajuste fino para viewports muy estrechos (360px - 420px) */
+@media (max-width: 420px) {
+  .texto-boton-drawer {
+    display: none;
+  }
+
+  .barra-superior {
+    gap: 5px;
+  }
+
+  .pill-sala code {
+    font-size: 0.74rem;
+  }
+
+  .selector-modo {
+    gap: 6px;
+  }
+
+  .selector-modo button {
+    font-size: 0.84rem;
+    padding: 8px 6px;
+  }
 }

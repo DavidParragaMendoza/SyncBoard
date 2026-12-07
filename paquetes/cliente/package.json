@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "desarrollo": "vite",
+    "build": "tsc --noEmit && vite build",
     "compilar": "tsc --noEmit && vite build",
     "test": "vitest run"
   },

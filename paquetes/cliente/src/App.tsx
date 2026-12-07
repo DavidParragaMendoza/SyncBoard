@@ -22,9 +22,18 @@ import {
   type CursorRemotoVista,
 } from './estado/proyectorSala.js';
 import { PantallaIngreso } from './componentes/PantallaIngreso.js';
-import { BarraSuperior } from './componentes/BarraSuperior.js';
+import {
+  BarraSuperior,
+  type PanelMovilActivo,
+} from './componentes/BarraSuperior.js';
 import { BarraHerramientas } from './componentes/BarraHerramientas.js';
-import { LienzoArquitectura } from './componentes/LienzoArquitectura.js';
+import {
+  ALTO_LIENZO,
+  ALTO_NODO,
+  ANCHO_LIENZO,
+  ANCHO_NODO,
+  LienzoArquitectura,
+} from './componentes/LienzoArquitectura.js';
 import { PanelLateral } from './componentes/PanelLateral.js';
 import { ContenedorAlertas } from './componentes/ContenedorAlertas.js';
 
@@ -56,10 +65,13 @@ export function App() {
     null,
   );
   const [etiquetaConexion, setEtiquetaConexion] = useState('HTTP');
+  const [panelAbierto, setPanelAbierto] =
+    useState<PanelMovilActivo>('ninguno');
 
   const refCliente = useRef<ClienteTiempoReal | null>(null);
   const refSesionActiva = useRef<SesionActiva | null>(null);
   const refContadorNodos = useRef(1);
+  const refContenedorLienzo = useRef<HTMLElement | null>(null);
 
   const agregarAlerta = useCallback(
     (nivel: AlertaUi['nivel'], texto: string) => {
@@ -99,6 +111,16 @@ export function App() {
     },
     [agregarAlerta],
   );
+
+  useEffect(() => {
+    const manejarTecla = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') {
+        setPanelAbierto('ninguno');
+      }
+    };
+    window.addEventListener('keydown', manejarTecla);
+    return () => window.removeEventListener('keydown', manejarTecla);
+  }, []);
 
   useEffect(() => {
     const cliente = crearClienteTiempoReal({
@@ -186,6 +208,12 @@ export function App() {
     };
   }, [agregarAlerta]);
 
+  const alAlternarPanel = (
+    panel: Exclude<PanelMovilActivo, 'ninguno'>,
+  ) => {
+    setPanelAbierto((actual) => (actual === panel ? 'ninguno' : panel));
+  };
+
   const alCrearSala = async (nombreUsuario: string, codigoSala?: string) => {
     const cliente = refCliente.current;
     if (!cliente) return;
@@ -256,6 +284,7 @@ export function App() {
     setMetricas(null);
     setModoConectar(false);
     setIdOrigenPendiente(null);
+    setPanelAbierto('ninguno');
   };
 
   const alResincronizar = async () => {
@@ -276,13 +305,38 @@ export function App() {
   const alCrearNodo = async (tipoNodo: TipoNodo) => {
     const cliente = refCliente.current;
     if (!cliente || !estadoSala) return;
+
+    if (panelAbierto === 'herramientas') {
+      setPanelAbierto('ninguno');
+    }
+
     const indice = refContadorNodos.current++;
     const meta = METADATOS_TIPO_NODO[tipoNodo];
-    const columna = (indice - 1) % 3;
-    const fila = Math.floor((indice - 1) / 3) % 4;
+    const contenedor = refContenedorLienzo.current;
+    const anchoVisible = contenedor?.clientWidth ?? 900;
+    const scrollX = contenedor?.scrollLeft ?? 0;
+    const scrollY = contenedor?.scrollTop ?? 0;
+
+    const columnas = Math.max(
+      1,
+      Math.min(3, Math.floor((anchoVisible - 40) / 250)),
+    );
+    const columna = (indice - 1) % columnas;
+    const fila = Math.floor((indice - 1) / columnas) % 4;
+    const margenX = columnas === 1 ? 36 : 80;
     const posicion: Posicion = {
-      x: 80 + columna * 260,
-      y: 70 + fila * 150,
+      x: Math.round(
+        Math.min(
+          ANCHO_LIENZO - ANCHO_NODO - 20,
+          scrollX + margenX + columna * 260,
+        ),
+      ),
+      y: Math.round(
+        Math.min(
+          ALTO_LIENZO - ALTO_NODO - 20,
+          scrollY + 70 + fila * 136,
+        ),
+      ),
     };
 
     const res = await cliente.enviarConConfirmacion({
@@ -409,6 +463,10 @@ export function App() {
     );
   }
 
+  const usuariosLista = Object.values(estadoSala.usuarios);
+  const hayDrawerLateralAbierto =
+    panelAbierto === 'herramientas' || panelAbierto === 'actividad';
+
   return (
     <div className="aplicacion-pizarra">
       <BarraSuperior
@@ -416,30 +474,55 @@ export function App() {
         versionSala={estadoSala.versionSala}
         estadoConexion={estadoConexion}
         metricas={metricas}
+        cantidadUsuarios={usuariosLista.length}
+        modoConectar={modoConectar}
+        panelAbierto={panelAbierto}
+        alAlternarPanel={alAlternarPanel}
         alCopiarCodigo={alCopiarCodigo}
         alResincronizar={alResincronizar}
         alSalir={alSalir}
       />
 
       <div className="cuerpo-pizarra">
+        {hayDrawerLateralAbierto && (
+          <div
+            className="fondo-drawer solo-compacto"
+            onClick={() => setPanelAbierto('ninguno')}
+            aria-hidden="true"
+          />
+        )}
+
         <BarraHerramientas
           modoConectar={modoConectar}
           idOrigenPendiente={idOrigenPendiente}
           etiquetaConexion={etiquetaConexion}
+          abiertoEnMovil={panelAbierto === 'herramientas'}
+          alCerrarDrawer={() => setPanelAbierto('ninguno')}
           alCambiarEtiquetaConexion={setEtiquetaConexion}
           alCrearNodo={alCrearNodo}
           alAlternarModoConectar={() => {
-            setModoConectar((v) => !v);
+            setModoConectar((activo) => {
+              const siguiente = !activo;
+              if (siguiente && panelAbierto === 'herramientas') {
+                setPanelAbierto('ninguno');
+              }
+              return siguiente;
+            });
             setIdOrigenPendiente(null);
           }}
         />
 
         <LienzoArquitectura
+          refContenedor={refContenedorLienzo}
           nodos={Object.values(estadoSala.nodos)}
           conexiones={Object.values(estadoSala.conexiones)}
           cursores={Object.values(cursoresRemotos)}
           modoConectar={modoConectar}
           idOrigenPendiente={idOrigenPendiente}
+          alCancelarConectar={() => {
+            setModoConectar(false);
+            setIdOrigenPendiente(null);
+          }}
           alMoverCursor={(pos) =>
             refCliente.current?.emitirCursor(estadoSala.codigoSala, pos)
           }
@@ -451,9 +534,13 @@ export function App() {
         />
 
         <PanelLateral
-          usuarios={Object.values(estadoSala.usuarios)}
+          usuarios={usuariosLista}
           idUsuarioPropio={idUsuarioPropio}
           historial={estadoSala.historial}
+          metricas={metricas}
+          versionSala={estadoSala.versionSala}
+          abiertoEnMovil={panelAbierto === 'actividad'}
+          alCerrarDrawer={() => setPanelAbierto('ninguno')}
         />
       </div>
 
