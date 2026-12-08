@@ -55,6 +55,11 @@ cloudflared --version
 
 ## 2. Instalación, compilación y ejecución paso a paso
 
+### Enlace a video demostrativo:
+```bash
+https://upse-my.sharepoint.com/:f:/g/personal/ronald_parragamendoza3006_upse_edu_ec/IgCg4CzXGvPiTINsPAwFteXiAXf8cqOX32Ha8ExDGOWkK2E?e=spKQv9
+```
+
 ### Paso 1: Clonar el repositorio
 
 ```bash

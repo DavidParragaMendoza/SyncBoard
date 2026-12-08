@@ -1,5 +1,6 @@
-# Documentación local (ignorada por solicitud del equipo)
+# Documentación local y guion de video (ignorados por solicitud del equipo)
 docs/
+GUION_VIDEO.md
 
 # Dependencias
 node_modules/
